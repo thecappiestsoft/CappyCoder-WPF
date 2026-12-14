@@ -1,5 +1,7 @@
 # CappyCoder WPF
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyCoder WPF na CappySoft.pl](https://cappysoft.pl/2026/11/29/cappycoder-wpf/)
+
 Wizualny projektant aplikacji WPF działający w przeglądarce i jako aplikacja desktopowa (Windows, macOS, Linux).
 Zawiera projektant okien z przybornikiem kontrolek, edytor XAML i C# z IntelliSense, listę błędów (XAML i C#),
 symulację uruchomienia (F5), debuger z punktami przerwania oraz eksport projektu .NET 10 do Visual Studio 2026.
