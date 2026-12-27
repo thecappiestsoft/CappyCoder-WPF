@@ -1,0 +1,9 @@
+/* cappy-a11y v1 – wspólna warstwa */
+.a11y-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h1:focus, h2:focus { outline: none; }
+.a11y-skok { position: fixed; left: 8px; top: 8px; z-index: 99; padding: 10px 16px; border-radius: 8px; background: #fff; color: #111; font-weight: 700; } .a11y-skok:not(:focus) { transform: translateY(-300%); }
+#a11y-polite { position: fixed; left: 0; top: 0; }
+main:focus, [role=main]:focus { outline: none; }
+th { position: relative; }
+/* kontrast (1.4.3), cele 24 px (2.5.8) */
+:root { --faint: #5d6274; --warn: #855c00; --attr: #c40000; } @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --faint: #a0a0ab; --warn: #f0c060; --attr: #9cdcfe; } } :root:root[data-theme=dark], :root[data-theme=dark] body { --faint: #a0a0ab; --warn: #f0c060; --attr: #9cdcfe; } .tree .row { min-height: 24px; } .titlebar, .menubar, .toolbar { flex-wrap: wrap; height: auto; } #app { min-width: 0; grid-template-columns: minmax(0, 1fr); } .titlebar > *, .toolbar > * { min-width: 0; } .pkg .btn:not(.pri) { color: var(--fg); } .fic.cs { color: #1f7044; } [data-theme=dark] .fic.cs { color: #6fd39c; } .doctab .x { min-width: 24px; min-height: 24px; } .tbi:focus-visible, .tbcat:focus-visible, .tree .row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; } button.mk { position: relative; min-width: 24px; min-height: 24px; background-clip: content-box; }
