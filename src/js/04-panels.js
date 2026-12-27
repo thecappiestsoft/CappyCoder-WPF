@@ -224,7 +224,7 @@ function renderDocTabs() {
         k === 'design'
           ? '<span class="fic xa" style="font:600 9.5px var(--mono)">&lt;/&gt;</span>'
           : `<span class="fic ${/\.cs$/.test(d) ? 'cs' : ''}" style="font:600 9.5px var(--mono)">${/\.cs$/.test(d) ? 'C#' : '▤'}</span>`;
-      return `<div class="doctab${d === activeDoc ? ' on' : ''}" data-doc="${esc(d)}" role="tab" aria-selected="${d === activeDoc}" tabindex="0">${ic}<span>${esc(d)}</span>${d !== MAIN_X && d !== MAIN_CS ? `<button class="x" data-close="${esc(d)}" aria-label="${L('Zamknij', 'Close')} ${esc(d)}">✕</button>` : ''}</div>`;
+      return `<div class="doctab${d === activeDoc ? ' on' : ''}" data-doc="${esc(d)}" role="tab" aria-selected="${d === activeDoc}" tabindex="0">${ic}<span>${esc(d)}</span>${d !== MAIN_X && d !== MAIN_CS ? `<span class="x" aria-hidden="true" title="${L('Zamknij', 'Close')} ${esc(d)}" data-close="${esc(d)}">✕</span>` : ''}</div>`;
     })
     .join('');
 }

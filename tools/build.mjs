@@ -105,10 +105,12 @@ function build() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="generator" content="CappyCoder WPF ${pkg.version}">
 <title>CappyCoder WPF</title>
+<meta name="cappy-a11y" content="v1">
 <link rel="icon" href="${favicon}">
 ${FONTS ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">' : ''}
 <style>
 ${read('src/styles.css')}
+${read('src/cappy-a11y.css')}
 </style>
 </head>
 <body>
@@ -122,6 +124,9 @@ ${safe(csharp)}
 (function () {
 ${safe(app)}
 })();
+</script>
+<script>
+${safe(read('src/cappy-a11y.js'))}
 </script>
 </body>
 </html>

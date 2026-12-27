@@ -98,3 +98,7 @@ Numer wersji jest w `package.json` (`version`) — trafia do nazw plików instal
 ---
 
 Biblioteki zewnętrzne i ich licencje: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Dostępność
+
+Stan dostępności (WCAG 2.2 AA) opisuje [DOSTEPNOSC.md](DOSTEPNOSC.md).
