@@ -17,11 +17,12 @@ Błędy WCAG w axe przed i po poprawkach: 1483 → 0. Liczone łącznie na 76 ek
 - [x] Kartę pliku zamyka też Delete
 - [x] Szare podpisy, numery wierszy i kolory składni mają czytelny kontrast
 - [x] Menu i tabele mieszczą się na wąskim telefonie
+- [x] Klawiatura na dalszych ekranach: skrypt przeszedł klawiszem Tab 19 ekranów. Nigdzie się nie zaciął, a każdy element ma nazwę (2.1.1, 2.1.2, 4.1.2)
+- [x] Okna: Esc zamyka wszystkie sprawdzone okna (3) (2.1.2)
 
 ## Do zrobienia
 
 - [ ] Test z NVDA i ręczny test klawiaturą.
-- [ ] Klawiatura na dalszych ekranach: skrypt sprawdził tylko ekran startowy i jedno okno.
 
 ## Znane ograniczenia
 
