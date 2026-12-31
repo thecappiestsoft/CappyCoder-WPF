@@ -92,6 +92,12 @@ docs/ARCHITEKTURA.md      opis modułów, przepływu danych i najważniejszych m
 
 Opis modułów i tego, jak działają analizator, symulacja i debuger: **[docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md)**.
 
+### Otwieranie folderu z pracami (także Dysk Google bez konfiguracji)
+
+*Plik → Otwórz folder z pracami* pokazuje listę projektów (foldery, `.zip`, `.json`) ze wskazanego folderu. Z programem
+[Dysk Google na komputer](https://www.google.com/drive/download/) można wskazać folder na Dysku, np. prace z Classroom.
+Nie wymaga to identyfikatora Google ani logowania w aplikacji.
+
 ### Otwieranie z linku (GitHub, GitLab, Bitbucket, Dysk Google)
 
 *Plik → Otwórz z linku* (Ctrl+Shift+O). Publiczne repozytoria działają od razu. Do prywatnych na GitHubie i GitLabie

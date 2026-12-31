@@ -1,6 +1,7 @@
 # Zmiany
 
 ## Niewydane
+- „Otwórz folder z pracami”: lista projektów z folderu na komputerze, także z „Dysku Google na komputer”.
 - „Otwórz z linku” (Ctrl+Shift+O): projekt prosto z GitHuba, GitLaba (także własnego serwera), Bitbucketa
   albo Dysku Google, bez pobierania na dysk. Gdy pod linkiem jest kilka prac, pojawia się lista do wyboru.
 - Archiwum .zip z kilkoma projektami: wybór projektu zamiast otwierania pierwszego.
