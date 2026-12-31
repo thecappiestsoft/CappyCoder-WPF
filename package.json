@@ -1,7 +1,7 @@
 {
   "name": "cappycoder-wpf",
   "productName": "CappyCoder WPF",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Wizualny projektant aplikacji WPF z edytorem C#, IntelliSense, listą błędów, symulacją i debugerem.",
   "author": "CappySoft.pl",
   "homepage": "https://cappysoft.pl",
