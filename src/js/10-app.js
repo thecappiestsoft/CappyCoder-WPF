@@ -906,6 +906,7 @@ const MENUS = () => ({
   file: [
     [L('Nowy projekt', 'New project'), 'new', 'Ctrl+N'],
     [L('Otwórz… (.json, .zip, .xaml, .cs)', 'Open… (.json, .zip, .xaml, .cs)'), 'open', 'Ctrl+O'],
+    [L('Otwórz folder z pracami…', 'Open a folder of projects…'), 'openFolder'],
     [
       L('Otwórz z linku (GitHub, GitLab, Dysk Google)…', 'Open from a link (GitHub, GitLab, Google Drive)…'),
       'openCloud',
@@ -988,6 +989,7 @@ const ACT = {
     $('#fileIn').value = '';
     $('#fileIn').click();
   },
+  openFolder: () => folderDialog(),
   openCloud: () => cloudDialog(),
   saveJson,
   export: exportZip,

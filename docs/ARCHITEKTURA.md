@@ -36,7 +36,7 @@ CappyCoder WPF to aplikacja jednostronicowa bez frameworka i bez serwera. Cały 
 | `08-xaml-validator.js` | walidacja XAML (składnia XML, elementy, atrybuty, wartości, procedury obsługi) z pozycjami i poprawkami | `validateXaml`, `applyXamlFix` |
 | `09-semantic.js` | analizator semantyczny C#: lekser, parser Pratta, kontrola typów i konwersji, rozstrzyganie przeciążeń, przypisanie określone; instrumentacja kodu dla debugera | `SEM` |
 | `10-app.js` | eksport projektu (.zip z `.csproj`, `App.xaml`, `build.bat`), NuGet i .dll, okna dialogowe, menu, skróty klawiszowe, PL/EN, inicjalizacja edytorów, start | `exportZip`, `loadProject`, `ACT`, `MENUS` |
-| `11-cloud.js` | „Otwórz z linku”: rozpoznanie adresu, lista plików i pobieranie przez API GitHuba, GitLaba, Bitbucketa i Dysku Google (logowanie Google Identity Services), wybór pracy, gdy jest ich kilka. Działa dopiero po kliknięciu, więc może stać za modułem startowym | `cloudDialog`, `workCandidates`, `parseCloudUrl` |
+| `11-cloud.js` | „Otwórz z linku”: rozpoznanie adresu, lista plików i pobieranie przez API GitHuba, GitLaba, Bitbucketa i Dysku Google (logowanie Google Identity Services), wybór pracy, gdy jest ich kilka; to samo dla folderu na komputerze. Działa dopiero po kliknięciu, więc może stać za modułem startowym | `cloudDialog`, `folderDialog`, `workCandidates`, `parseCloudUrl` |
 
 ## Model projektu
 

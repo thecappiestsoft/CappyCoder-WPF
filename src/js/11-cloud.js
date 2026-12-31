@@ -1,15 +1,17 @@
 /**
- * CappyCoder WPF — 11 · Otwieranie z sieci
+ * CappyCoder WPF — 11 · Otwieranie z linku i z folderu
  *
  * Zadanie: otwieranie projektu z linku do GitHuba, GitLaba (także własnego serwera), Bitbucketa lub Dysku Google,
- *   bez pobierania plików na dysk. Gdy pod linkiem jest kilka prac, pokazuje listę do wyboru.
+ *   bez pobierania plików na dysk, oraz z folderu na komputerze (np. „Dysk Google na komputer”).
+ *   Gdy prac jest kilka, pokazuje listę do wyboru.
  * Zależy od: 01, 04, 10
- * Udostępnia: cloudDialog, workCandidates, workList
+ * Udostępnia: cloudDialog, folderDialog, workCandidates, workList
  *
  * Tokeny i lista prac są tylko w pamięci karty — nie trafiają do localStorage ani na żaden serwer pośredni.
  * Moduł jest wczytywany po starcie aplikacji: kod modułów 01–10 może wołać stąd tylko funkcje, po akcji użytkownika.
  */
-const CLOUD = { url: '', works: null, opened: new Set(), tokens: {}, google: null, googleRetry: false };
+const CLOUD = { url: '', works: null, opened: new WeakSet(), tokens: {}, google: null, googleRetry: false };
+const LOCAL = { name: '', works: null };
 const SKIP_DIR = /(^|\/)(bin|obj|\.git|\.vs|\.idea|\.vscode|node_modules|packages|__MACOSX)(\/|$)/i;
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 const cloudErr = (msg, code) => Object.assign(new Error(msg), { code: code || 'cloud' });
@@ -387,6 +389,27 @@ function parseCloudUrl(text) {
   return null;
 }
 
+/** Pliki .json bywają różne — usuwa z listy te, które nie są zapisanym projektem CappyCoder. */
+async function dropOtherJson(works) {
+  const bad = new Set();
+  const json = works.filter(w => w.file && /\.json$/i.test(w.file.name));
+  // Czego nie sprawdziliśmy (limit, błąd odczytu), zostaje na liście: praca ucznia nie może zniknąć bez śladu.
+  await mapLimit(json.slice(0, 200), 6, async w => {
+    let t;
+    try {
+      t = await (await w.file.blob()).text();
+    } catch (e) {
+      return;
+    }
+    try {
+      const o = JSON.parse(t);
+      if (!o.win || !o.root || typeof o.code !== 'string') bad.add(w);
+    } catch (e) {
+      bad.add(w);
+    }
+  });
+  return works.filter(w => !bad.has(w));
+}
 /** Zwraca listę prac spod linku. */
 async function cloudWorks(ref) {
   let ents,
@@ -400,16 +423,7 @@ async function cloudWorks(ref) {
     const around = works.filter(w => !w.file && path.startsWith(w.base)); // link do pliku lub podfolderu projektu
     works = [exact, inside, around].find(l => l.length) || works;
   }
-  // W repozytoriach są różne pliki .json — zostawiamy tylko zapisane projekty CappyCoder.
-  const isJson = w => w.file && /\.json$/i.test(w.file.name);
-  const good = new Set();
-  await mapLimit(works.filter(isJson).slice(0, 20), 6, async w => {
-    try {
-      const o = JSON.parse(await (await w.file.blob()).text());
-      if (o.win && o.root && typeof o.code === 'string') good.add(w);
-    } catch (e) {}
-  });
-  works = works.filter(w => !isJson(w) || good.has(w));
+  works = await dropOtherJson(works);
   if (!works.length)
     throw cloudErr(
       ents.truncated
@@ -424,7 +438,7 @@ async function cloudWorks(ref) {
     );
   return works;
 }
-async function openWork(w) {
+async function openWork(w, source) {
   if (w.file) {
     const b = await w.file.blob();
     return () => importFiles([new File([b], w.file.name.split('/').pop())]);
@@ -438,7 +452,7 @@ async function openWork(w) {
     text: () => blobs.get(e).text(),
     base64: async () => bytesToB64(new Uint8Array(await blobs.get(e).arrayBuffer())),
   }));
-  return () => openProjectEntries(ents, w.base, workName(w) || L('linku', 'the link'), w.others);
+  return () => openProjectEntries(ents, w.base, workName(w) || source, w.others);
 }
 function bytesToB64(b) {
   let s = '';
@@ -447,7 +461,8 @@ function bytesToB64(b) {
 }
 
 /* ---------- okno ---------- */
-function cloudDialog() {
+/** Wspólna obsługa okien z listą prac: komunikat (#cloudMsg), lista (#cloudList), otwieranie. */
+function workUi(source) {
   let busy = false;
   const say = (m, t, err) => {
     const s = m.querySelector('#cloudMsg');
@@ -468,16 +483,20 @@ function cloudDialog() {
     }
   };
   const open = async (m, close, w) => {
-    const load = await openWork(w);
+    const load = await openWork(w, source);
     if (!m.isConnected) return; // zamknięto okno w trakcie pobierania
     CLOUD.opened.add(w);
     close();
     await load();
   };
-  const show = (m, close) =>
-    workList(m.querySelector('#cloudList'), CLOUD.works, w =>
-      run(m, L('Pobieram pliki projektu…', 'Fetching the project files…'), () => open(m, close, w)),
+  const show = (m, close, works) =>
+    workList(m.querySelector('#cloudList'), works, w =>
+      run(m, L('Wczytuję pliki projektu…', 'Loading the project files…'), () => open(m, close, w)),
     );
+  return { say, run, open, show, busy: () => busy };
+}
+function cloudDialog() {
+  const { say, run, open, show, busy } = workUi(L('linku', 'the link'));
   let closeFn;
   const find = m => {
     const url = m.querySelector('#cloudUrl').value;
@@ -494,7 +513,7 @@ function cloudDialog() {
       return false;
     }
     const tok = m.querySelector('#cloudTok').value.trim();
-    if (busy) return false;
+    if (busy()) return false;
     if (ref.git && tok) CLOUD.tokens[ref.git.host] = tok; // token trafia tylko do serwera z tego linku
     m.querySelector('#cloudList').innerHTML = '';
     run(m, L('Sprawdzam, co jest pod linkiem…', 'Checking the link…'), async () => {
@@ -502,10 +521,9 @@ function cloudDialog() {
       if (!m.isConnected) return;
       CLOUD.url = url;
       CLOUD.works = works;
-      CLOUD.opened.clear();
       if (works.length === 1) return open(m, closeFn, works[0]);
       say(m, '');
-      show(m, closeFn);
+      show(m, closeFn, works);
       m.querySelector('[data-work]').focus();
     });
     return false;
@@ -537,8 +555,103 @@ function cloudDialog() {
           find(m);
         }
       });
-      if (CLOUD.works && CLOUD.works.length > 1) show(m, close);
+      if (CLOUD.works && CLOUD.works.length > 1) show(m, close, CLOUD.works);
       setTimeout(() => inp.select(), 30);
+    },
+  );
+}
+
+/* ---------- folder na komputerze ---------- */
+const localEntry = (name, file) => ({
+  name,
+  async blob() {
+    try {
+      const f = await file();
+      await f.slice(0, 1).arrayBuffer(); // błąd odczytu wychodzi dopiero przy czytaniu
+      return f;
+    } catch (e) {
+      throw cloudErr(
+        L(
+          `Nie można odczytać pliku ${name}. Mógł zostać zmieniony lub usunięty; plik z Dysku Google wymaga też połączenia z internetem.`,
+          `Cannot read the file ${name}. It may have been changed or removed; a Google Drive file also needs an internet connection.`,
+        ),
+      );
+    }
+  },
+});
+/** Przegląda folder; alive() === false przerywa (zamknięto okno). */
+async function dirEntries(root, alive) {
+  const ents = [];
+  let level = [{ dir: root, path: '' }];
+  while (level.length && alive()) {
+    const next = [];
+    await mapLimit(level, 6, async ({ dir, path }) => {
+      for await (const h of dir.values()) {
+        if (!alive()) return;
+        const name = path + h.name;
+        if (h.kind === 'file') ents.push(localEntry(name, () => h.getFile()));
+        else if (!SKIP_DIR.test(name)) next.push({ dir: h, path: name + '/' });
+      }
+    });
+    level = next;
+  }
+  return ents;
+}
+/** Pyta o folder i woła cb(nazwa, alive => Promise<wpisy>). Firefox i Safari nie mają showDirectoryPicker. */
+async function pickFolder(cb) {
+  if (window.showDirectoryPicker)
+    try {
+      const dir = await showDirectoryPicker({ id: 'cappy-prace', mode: 'read' });
+      return cb(dir.name, alive => dirEntries(dir, alive));
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.webkitdirectory = true;
+  inp.onchange = () => {
+    const files = [...inp.files];
+    if (!files.length) return;
+    cb(files[0].webkitRelativePath.split('/')[0], async () =>
+      files.map(f => localEntry(f.webkitRelativePath.split('/').slice(1).join('/'), async () => f)),
+    );
+  };
+  inp.click();
+}
+function folderDialog(again) {
+  if (!again && LOCAL.works) return folderList(LOCAL.name);
+  pickFolder(folderList);
+}
+/** Okno z pracami z folderu; bez read pokazuje listę z poprzedniego razu. */
+function folderList(name, read) {
+  const { say, run, open, show } = workUi(name);
+  dialog(
+    L(`Prace z folderu „${name}”`, `Projects in the folder '${name}'`),
+    `<p class="hint">${L('Pliki zostają na tym komputerze. Otwarty projekt zostanie zastąpiony.', 'The files stay on this computer. The open project will be replaced.')}</p>
+    <p id="cloudMsg" role="status"></p><div id="cloudList"></div>`,
+    [[L('Anuluj', 'Cancel')], [L('Wybierz inny folder', 'Choose another folder'), () => folderDialog(true)]],
+    (m, close) => {
+      const list = works => {
+        show(m, close, works);
+        setTimeout(() => (m.querySelector('[data-work]') || m.querySelector('.btn')).focus(), 30);
+      };
+      if (!read) return list(LOCAL.works);
+      run(m, L('Przeglądam folder…', 'Looking through the folder…'), async () => {
+        const works = await dropOtherJson(workCandidates(await read(() => m.isConnected)));
+        if (!m.isConnected) return;
+        if (!works.length)
+          throw cloudErr(
+            L(
+              'W tym folderze nie ma projektu WPF: brakuje pliku MainWindow.xaml, archiwum .zip i zapisanego projektu .json.',
+              'There is no WPF project in this folder: no MainWindow.xaml, .zip archive or saved .json project was found.',
+            ),
+          );
+        LOCAL.name = name;
+        LOCAL.works = works.length > 1 ? works : null; // przy jednej pracy następnym razem od razu pytamy o folder
+        if (works.length === 1) return open(m, close, works[0]);
+        say(m, '');
+        list(works);
+      });
     },
   );
 }
