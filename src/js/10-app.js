@@ -295,6 +295,56 @@ async function saveJson() {
 }
 
 /* ---------- import ---------- */
+/** Rola pliku w projekcie według ścieżki względem folderu z MainWindow.xaml ('' = nie wczytujemy). */
+function projectFileKind(rel) {
+  if (rel === 'MainWindow.xaml') return 'xaml';
+  if (rel === 'MainWindow.xaml.cs') return 'main';
+  if (/^[^/]+\.cs$/i.test(rel) && !/^(App\.xaml\.cs|AssemblyInfo\.cs)$/.test(rel)) return 'cs';
+  if (/\.(png|jpe?g|gif|bmp|ico|svg|webp)$/i.test(rel)) return 'asset';
+  if (/^libs\/.+\.dll$/i.test(rel)) return 'dll';
+  if (/^[^/]+\.csproj$/i.test(rel)) return 'csproj';
+  return '';
+}
+/** Otwiera projekt .NET z listy wpisów { name, text(), base64() } — wspólne dla .zip i linków (11-cloud.js). */
+async function openProjectEntries(ents, base, label, others) {
+  const pr = blankProject();
+  let xaml = '',
+    code = null;
+  const skipped = [];
+  const skip = n => {
+    if (/\.(cs|xaml)$/i.test(n) && !/(^|\/)(App\.xaml(\.cs)?|AssemblyInfo\.cs|[^/]+\.Designer\.cs)$/.test(n))
+      skipped.push(n);
+  };
+  (others || []).forEach(skip);
+  const noBom = t => t.replace(/^\uFEFF/, '');
+  for (const e of ents) {
+    const rel = e.name.slice(base.length);
+    const kind = projectFileKind(rel);
+    if (kind === 'xaml') xaml = noBom(await e.text());
+    else if (kind === 'main') code = noBom(await e.text());
+    else if (kind === 'cs') pr.files.push({ name: rel, code: noBom(await e.text()) });
+    else if (kind === 'asset') pr.assets[rel] = `data:${mimeOf(rel)};base64,` + (await e.base64());
+    else if (kind === 'dll')
+      pr.refs.push({ name: rel.slice(5), data: 'data:application/octet-stream;base64,' + (await e.base64()) });
+    else if (kind === 'csproj') {
+      const t = await e.text();
+      [...t.matchAll(/<PackageReference\s+Include="([^"]+)"\s+Version="([^"]*)"/g)].forEach(m =>
+        pr.pkgs.push({ id: m[1], ver: m[2] }),
+      );
+      pr.name = rel.replace(/\.csproj$/i, '');
+    } else skip(rel);
+  }
+  pr.code = code === null ? blankCode(pr.name) : code;
+  loadProject(pr, xaml);
+  status(L(`Zaimportowano projekt z ${label}.`, `Imported the project from ${label}.`));
+  // Przy ocenianiu pracy trzeba wiedzieć, że edytor nie pokazuje wszystkiego.
+  if (skipped.length)
+    dialog(
+      L('Nie wszystkie pliki zostały wczytane', 'Some files were not loaded'),
+      `<p>${L('CappyCoder wczytuje jedno okno (MainWindow) i klasy z głównego folderu projektu. Pominięto:', 'CappyCoder loads one window (MainWindow) and the classes in the main project folder. Skipped:')}</p><ul>${skipped.map(f => `<li><code>${esc(f)}</code></li>`).join('')}</ul>`,
+      [['OK', null, true]],
+    );
+}
 async function importFiles(list) {
   const files = [...list];
   if (!files.length) return;
@@ -318,42 +368,20 @@ async function importFiles(list) {
           ),
         );
       const zip = await JSZip.loadAsync(await z.arrayBuffer());
-      const ents = Object.values(zip.files).filter(e => !e.dir && !/(^|\/)(bin|obj)\//.test(e.name));
-      const find = re => ents.find(e => re.test(e.name));
-      const xe = find(/(^|\/)MainWindow\.xaml$/),
-        ce = find(/(^|\/)MainWindow\.xaml\.cs$/);
-      if (!xe)
+      const ents = Object.values(zip.files)
+        .filter(e => !e.dir)
+        .map(e => ({ name: e.name, text: () => e.async('string'), base64: () => e.async('base64') }));
+      const works = workCandidates(ents).filter(w => !w.file);
+      if (!works.length)
         throw new Error(L('W archiwum nie ma pliku MainWindow.xaml.', 'The archive has no MainWindow.xaml file.'));
-      const base = xe.name.replace(/MainWindow\.xaml$/, '');
-      const pr = blankProject();
-      pr.code = ce ? await ce.async('string') : blankCode(pr.name);
-      for (const e of ents) {
-        const rel = e.name.slice(base.length);
-        if (!e.name.startsWith(base)) continue;
-        if (
-          /\.cs$/i.test(rel) &&
-          !/^(MainWindow\.xaml\.cs|App\.xaml\.cs|AssemblyInfo\.cs)$/.test(rel) &&
-          !rel.includes('/')
-        )
-          pr.files.push({ name: rel, code: (await e.async('string')).replace(/^﻿/, '') });
-        else if (/\.(png|jpe?g|gif|bmp|ico|svg|webp)$/i.test(rel))
-          pr.assets[rel.replace(/\\/g, '/')] = `data:${mimeOf(rel)};base64,` + (await e.async('base64'));
-        else if (/^libs\/.+\.dll$/i.test(rel))
-          pr.refs.push({
-            name: rel.slice(5),
-            data: 'data:application/octet-stream;base64,' + (await e.async('base64')),
-          });
-        else if (/\.csproj$/i.test(rel)) {
-          const t = await e.async('string');
-          [...t.matchAll(/<PackageReference\s+Include="([^"]+)"\s+Version="([^"]*)"/g)].forEach(m =>
-            pr.pkgs.push({ id: m[1], ver: m[2] }),
-          );
-          pr.name = rel.replace(/\.csproj$/i, '');
-        }
-      }
-      pr.code = pr.code.replace(/^﻿/, '');
-      loadProject(pr, (await xe.async('string')).replace(/^﻿/, ''));
-      status(L(`Zaimportowano projekt z ${z.name}.`, `Imported the project from ${z.name}.`));
+      if (works.length === 1) await openProjectEntries(works[0].ents, works[0].base, z.name, works[0].others);
+      else
+        dialog(z.name, '<div id="zipList"></div>', [[L('Anuluj', 'Cancel')]], (m, close) =>
+          workList(m.querySelector('#zipList'), works, w => {
+            close();
+            openProjectEntries(w.ents, w.base, `${z.name}: ${w.base}`, w.others);
+          }),
+        );
       return;
     }
     const x = files.find(f => /\.xaml$/i.test(f.name));
@@ -829,6 +857,7 @@ function helpKeys() {
     ['Ctrl+Z / Ctrl+Y', 'Cofnij / ponów', 'Undo / redo'],
     ['Ctrl+S', 'Zapisz projekt (.json)', 'Save project (.json)'],
     ['Ctrl+O', 'Otwórz', 'Open'],
+    ['Ctrl+Shift+O', 'Otwórz z linku', 'Open from a link'],
   ];
   dialog(
     L('Skróty klawiszowe', 'Keyboard shortcuts'),
@@ -877,6 +906,11 @@ const MENUS = () => ({
   file: [
     [L('Nowy projekt', 'New project'), 'new', 'Ctrl+N'],
     [L('Otwórz… (.json, .zip, .xaml, .cs)', 'Open… (.json, .zip, .xaml, .cs)'), 'open', 'Ctrl+O'],
+    [
+      L('Otwórz z linku (GitHub, GitLab, Dysk Google)…', 'Open from a link (GitHub, GitLab, Google Drive)…'),
+      'openCloud',
+      'Ctrl+Shift+O',
+    ],
     [L('Zapisz projekt (.json)', 'Save project (.json)'), 'saveJson', 'Ctrl+S'],
     '-',
     [L('Pobierz projekt .NET (.zip)', 'Download .NET project (.zip)'), 'export'],
@@ -954,6 +988,7 @@ const ACT = {
     $('#fileIn').value = '';
     $('#fileIn').click();
   },
+  openCloud: () => cloudDialog(),
   saveJson,
   export: exportZip,
   sample: loadSample,
@@ -1529,7 +1564,7 @@ function wire() {
     }
     if (ctrl && (k === 'o' || k === 'O')) {
       e.preventDefault();
-      ACT.open();
+      e.shiftKey ? ACT.openCloud() : ACT.open();
       return;
     }
     if (k === 'Escape') closeMenus();

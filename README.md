@@ -78,7 +78,7 @@ src/
   body.html               układ okna IDE (menu, przybornik, edytory, panele)
   styles.css              wygląd (motyw jasny/ciemny, styl Windows 11 kontrolek, CodeMirror)
   lib/csharp.js           tokenizer i tłumacz C# → JS, środowisko wykonawcze symulacji (globalne CS, CSRT, L)
-  js/01-model.js … 10-app.js   moduły IDE — sklejane w tej kolejności w jedną funkcję (wspólny zasięg)
+  js/01-model.js … 11-cloud.js  moduły IDE — sklejane w tej kolejności w jedną funkcję (wspólny zasięg)
   data/api.txt            pełne API .NET 10 / WPF (typy, składowe, przeciążenia) dla IntelliSense i analizatora
   assets/logo.svg         logo (także ikona aplikacji i favicon)
 tools/
@@ -91,6 +91,24 @@ docs/ARCHITEKTURA.md      opis modułów, przepływu danych i najważniejszych m
 ```
 
 Opis modułów i tego, jak działają analizator, symulacja i debuger: **[docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md)**.
+
+### Otwieranie z linku (GitHub, GitLab, Bitbucket, Dysk Google)
+
+*Plik → Otwórz z linku* (Ctrl+Shift+O). Publiczne repozytoria działają od razu. Do prywatnych na GitHubie i GitLabie
+podaje się w oknie token dostępu tylko do odczytu; jest trzymany w pamięci karty i wysyłany tylko do serwera z linku.
+
+Dysk Google wymaga jednorazowej konfiguracji w [Google Cloud Console](https://console.cloud.google.com/):
+
+1. Utwórz projekt (najlepiej na koncie szkolnym Google Workspace) i włącz **Google Drive API**.
+2. Ekran zgody OAuth: typ **Internal** (tylko konta z domeny szkoły, bez weryfikacji przez Google).
+   Zakres: `https://www.googleapis.com/auth/drive.readonly`.
+3. Utwórz identyfikator klienta OAuth typu **Web application** i dodaj źródło JavaScript `https://app.cappysoft.pl`
+   (do testów także `http://localhost:8791`).
+4. Wpisz identyfikator (`….apps.googleusercontent.com`) w `package.json` → `googleClientId` i zbuduj aplikację.
+   Identyfikator jest jawny; hasła klienta (client secret) nie używaj i nie wpisuj.
+
+Pliki trafiają z Dysku prosto do przeglądarki nauczyciela, więc uczniowie nie muszą udostępniać prac publicznie:
+wystarczy udostępnienie nauczycielowi. W wersji desktopowej logowanie Google nie działa.
 
 ### Odświeżenie bazy API .NET / WPF
 

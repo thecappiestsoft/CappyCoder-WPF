@@ -19,7 +19,7 @@ CappyCoder WPF to aplikacja jednostronicowa bez frameworka i bez serwera. Cały 
 
 > Konsekwencja wspólnego zasięgu: deklaracje `const`/`let` z modułu o wyższym numerze **nie są** dostępne podczas
 > wykonywania kodu najwyższego poziomu modułów wcześniejszych (TDZ) — tylko wewnątrz funkcji wywoływanych później.
-> Deklaracje `function` są dostępne wszędzie. Kod startowy jest w module 10, który idzie na końcu.
+> Deklaracje `function` są dostępne wszędzie. Kod startowy jest w module 10; po nim jest tylko moduł 11, używany dopiero po kliknięciu.
 
 ## Moduły
 
@@ -36,6 +36,7 @@ CappyCoder WPF to aplikacja jednostronicowa bez frameworka i bez serwera. Cały 
 | `08-xaml-validator.js` | walidacja XAML (składnia XML, elementy, atrybuty, wartości, procedury obsługi) z pozycjami i poprawkami | `validateXaml`, `applyXamlFix` |
 | `09-semantic.js` | analizator semantyczny C#: lekser, parser Pratta, kontrola typów i konwersji, rozstrzyganie przeciążeń, przypisanie określone; instrumentacja kodu dla debugera | `SEM` |
 | `10-app.js` | eksport projektu (.zip z `.csproj`, `App.xaml`, `build.bat`), NuGet i .dll, okna dialogowe, menu, skróty klawiszowe, PL/EN, inicjalizacja edytorów, start | `exportZip`, `loadProject`, `ACT`, `MENUS` |
+| `11-cloud.js` | „Otwórz z linku”: rozpoznanie adresu, lista plików i pobieranie przez API GitHuba, GitLaba, Bitbucketa i Dysku Google (logowanie Google Identity Services), wybór pracy, gdy jest ich kilka. Działa dopiero po kliknięciu, więc może stać za modułem startowym | `cloudDialog`, `workCandidates`, `parseCloudUrl` |
 
 ## Model projektu
 

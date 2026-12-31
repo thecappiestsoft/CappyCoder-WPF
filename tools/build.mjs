@@ -41,7 +41,7 @@ const CM_FILES = [
 ];
 // Style CodeMirror są już w src/styles.css (dopasowane do motywu jasnego i ciemnego).
 
-/* Kolejność modułów aplikacji: według numeru w nazwie pliku (01-…, 02-…, …, 10-app.js na końcu) */
+/* Kolejność modułów aplikacji: według numeru w nazwie pliku (01-…, 02-…, …, 10-app.js uruchamia aplikację, 11-cloud.js działa dopiero po kliknięciu) */
 const modules = fs
   .readdirSync(path.join(SRC, 'js'))
   .filter(f => /^\d+-.+\.js$/.test(f))
@@ -81,7 +81,11 @@ function build() {
   const lib = libraries();
 
   const csharp = read('src/lib/csharp.js');
-  const app = [`const LOGO_SVG = ${JSON.stringify(logo)};`, `const APP_VERSION = ${JSON.stringify(pkg.version)};`]
+  const app = [
+    `const LOGO_SVG = ${JSON.stringify(logo)};`,
+    `const APP_VERSION = ${JSON.stringify(pkg.version)};`,
+    `const GOOGLE_CLIENT_ID = ${JSON.stringify(pkg.googleClientId || '')};`,
+  ]
     .concat(modules.map(f => `/* ───── src/js/${f} ───── */\n` + read('src/js/' + f)))
     .join('\n\n');
 

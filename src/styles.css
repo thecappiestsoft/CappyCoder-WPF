@@ -1189,6 +1189,33 @@ table.errs tr:hover td {
   font-family: var(--mono);
   font-size: 12.5px;
 }
+.dlg input[type='password'] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.dlg input.wide {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 4px 0;
+}
+.dlg .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dlg summary {
+  cursor: pointer;
+  margin: 8px 0 4px;
+}
+#cloudMsg:empty {
+  display: none;
+}
+#cloudMsg.err {
+  color: var(--err);
+}
 .pkgs {
   display: grid;
   gap: 4px;
