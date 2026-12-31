@@ -6,6 +6,7 @@
   "author": "CappySoft.pl",
   "homepage": "https://cappysoft.pl",
   "license": "UNLICENSED",
+  "googleClientId": "",
   "private": true,
   "main": "desktop/main.js",
   "scripts": {
