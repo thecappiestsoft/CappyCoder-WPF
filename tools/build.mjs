@@ -108,7 +108,9 @@ function build() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="generator" content="CappyCoder WPF ${pkg.version}">
-<title>CappyCoder WPF</title>
+<title>CappyCoder WPF – projektant okien WPF w przeglądarce</title>
+<link rel="canonical" href="https://app.cappysoft.pl/CappyCoder-WPF/">
+<style>.cs-o{display:inline-block;margin-left:.75em;padding:4px 0;color:inherit;text-decoration:underline}html[lang|=en] .cs-o>[lang=pl],html:not([lang|=en]) .cs-o>[lang=en]{display:none}</style>
 <meta name="cappy-a11y" content="v1">
 <link rel="icon" href="${favicon}">
 ${FONTS ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">' : ''}
